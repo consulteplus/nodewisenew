@@ -1,0 +1,52 @@
+[
+    {
+        "id": 1,
+        "name": "Sarah Miller",
+        "role": "Chief Marketing Officer",
+        "company": "TechStream Solutions",
+        "status": "connected",
+        "lastAction": "Sent intro message",
+        "responseRate": "High",
+        "avatar": "https://i.pravatar.cc/150?u=1"
+    },
+    {
+        "id": 2,
+        "name": "James Carter",
+        "role": "VP of Sales",
+        "company": "Global Dynamics",
+        "status": "pending",
+        "lastAction": "Connection request sent",
+        "responseRate": "Medium",
+        "avatar": "https://i.pravatar.cc/150?u=2"
+    },
+    {
+        "id": 3,
+        "name": "Elena Rodriguez",
+        "role": "Director of Growth",
+        "company": "Innovate Inc.",
+        "status": "replied",
+        "lastAction": "Replied to follow-up",
+        "responseRate": "Very High",
+        "avatar": "https://i.pravatar.cc/150?u=3"
+    },
+    {
+        "id": 4,
+        "name": "Michael Chen",
+        "role": "Founder",
+        "company": "StartUp Flow",
+        "status": "cold",
+        "lastAction": "Profile viewed",
+        "responseRate": "Low",
+        "avatar": "https://i.pravatar.cc/150?u=4"
+    },
+    {
+        "id": 5,
+        "name": "David Smith",
+        "role": "Head of Product",
+        "company": "Creative Solutions",
+        "status": "connected",
+        "lastAction": "Sent connection request",
+        "responseRate": "Medium",
+        "avatar": "https://i.pravatar.cc/150?u=5"
+    }
+]

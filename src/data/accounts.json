@@ -1,0 +1,18 @@
+[
+    {
+        "id": "acc_1",
+        "name": "Alex Morgan",
+        "headline": "Growth Lead @ NodeWise",
+        "avatar": "https://i.pravatar.cc/150?u=0",
+        "healthScore": 85,
+        "plan": "Pro"
+    },
+    {
+        "id": "acc_2",
+        "name": "Sarah Connor",
+        "headline": "CEO @ SkyNet Systems",
+        "avatar": "https://i.pravatar.cc/150?u=sarah",
+        "healthScore": 92,
+        "plan": "Enterprise"
+    }
+]

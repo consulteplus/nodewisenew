@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', 'Geist', sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #ffffff;
+  color: #000000;
+}
+
+/* Custom Utilities for that specific look */
+.glass-panel {
+  @apply bg-white border border-gray-100 shadow-sm rounded-xl;
+}
+
+.nav-item {
+  @apply flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-500 rounded-lg hover:bg-gray-50 hover:text-black transition-all duration-200 cursor-pointer;
+}
+
+.nav-item.active {
+  @apply bg-black text-white hover:bg-black hover:text-white;
+}
