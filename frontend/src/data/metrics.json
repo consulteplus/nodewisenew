@@ -1,0 +1,35 @@
+{
+    "overview": {
+        "totalReach": 12500,
+        "reachGrowth": 15,
+        "newFollowers": 340,
+        "followersGrowth": 8,
+        "engagementRate": 4.2
+    },
+    "posts": [
+        {
+            "id": 1,
+            "title": "The Future of B2B Sales Automation",
+            "date": "2023-10-25",
+            "views": 4500,
+            "likes": 320,
+            "comments": 45
+        },
+        {
+            "id": 2,
+            "title": "Why specific niche targeting wins",
+            "date": "2023-10-20",
+            "views": 2800,
+            "likes": 150,
+            "comments": 22
+        },
+        {
+            "id": 3,
+            "title": "Scaling your outreach without spamming",
+            "date": "2023-10-15",
+            "views": 3200,
+            "likes": 210,
+            "comments": 38
+        }
+    ]
+}

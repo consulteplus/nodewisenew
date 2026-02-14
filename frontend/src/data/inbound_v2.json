@@ -1,0 +1,198 @@
+{
+    "ssi": {
+        "current": 78,
+        "target": 90,
+        "components": {
+            "brand": 22,
+            "people": 18,
+            "insights": 15,
+            "relationships": 23
+        }
+    },
+    "metrics": {
+        "reach": {
+            "value": 15400,
+            "trend": 12
+        },
+        "visits": {
+            "value": 840,
+            "trend": 5
+        },
+        "engagement": {
+            "value": 4.8,
+            "trend": -2
+        }
+    },
+    "insights": [
+        {
+            "id": 1,
+            "type": "tip",
+            "title": "Dica de Otimização",
+            "text": "Seu engajamento cai às terças-feiras. Tente postar às 10h.",
+            "action": "Agendar Post"
+        },
+        {
+            "id": 2,
+            "type": "alert",
+            "title": "Alerta de Perfil",
+            "text": "Seu título não contém palavras-chave encontradas em 40% dos seus leads alvo.",
+            "action": "Editar Perfil"
+        }
+    ],
+    "activeStrategies": [
+        {
+            "id": 101,
+            "name": "Série Liderança em IA",
+            "progress": 3,
+            "total": 5,
+            "status": "active",
+            "nextAction": "Rascunhar Post #4"
+        }
+    ],
+    "posts": {
+        "scheduled": [
+            {
+                "id": 1,
+                "content": "O futuro do SaaS são agentes movidos a IA. Veja o porquê...",
+                "date": "Amanhã, 10:00",
+                "format": "Texto + Imagem",
+                "approvalStatus": "approved"
+            },
+            {
+                "id": 2,
+                "content": "5 erros que todo fundador comete ao escalar...",
+                "date": "Qua, 14:00",
+                "format": "Carrossel",
+                "approvalStatus": "pending"
+            }
+        ],
+        "published": [
+            {
+                "id": 101,
+                "content": "Acabamos de lançar nossa nova feature! 🚀",
+                "date": "Ontem",
+                "likes": 142,
+                "comments": 23,
+                "views": 3500
+            },
+            {
+                "id": 102,
+                "content": "Reflexão sobre as metas do Q1.",
+                "date": "2 dias atrás",
+                "likes": 89,
+                "comments": 12,
+                "views": 2100
+            },
+            {
+                "id": 103,
+                "content": "Contratando novos devs! Me envie DM.",
+                "date": "Semana passada",
+                "likes": 256,
+                "comments": 45,
+                "views": 6700
+            }
+        ]
+    },
+    "analyticsHistory": {
+        "labels": [
+            "Seg",
+            "Ter",
+            "Qua",
+            "Qui",
+            "Sex",
+            "Sáb",
+            "Dom"
+        ],
+        "reach": [
+            1200,
+            1900,
+            1500,
+            2200,
+            3100,
+            2800,
+            2400
+        ],
+        "engagement": [
+            120,
+            150,
+            180,
+            220,
+            300,
+            250,
+            200
+        ]
+    },
+    "engagementThreads": [
+        {
+            "id": 1,
+            "user": "Sarah Connor",
+            "avatar": "https://i.pravatar.cc/150?u=1",
+            "preview": "Adorei seu último post! Podemos nos conectar?",
+            "time": "10m atrás",
+            "type": "DM",
+            "unread": true,
+            "history": [
+                {
+                    "sender": "user",
+                    "text": "Adorei seu último post sobre agentes de IA! Podemos nos conectar para discutir?"
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "user": "John Tech",
+            "avatar": "https://i.pravatar.cc/150?u=2",
+            "preview": "Concordo totalmente com o ponto #3.",
+            "time": "2h atrás",
+            "type": "Comentário",
+            "unread": false,
+            "history": [
+                {
+                    "sender": "user",
+                    "text": "Concordo totalmente com o ponto #3. É um divisor de águas."
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "user": "Emily Rose",
+            "avatar": "https://i.pravatar.cc/150?u=3",
+            "preview": "Qual ferramenta você usa para isso?",
+            "time": "5h atrás",
+            "type": "Comentário",
+            "unread": true,
+            "history": [
+                {
+                    "sender": "user",
+                    "text": "Qual ferramenta você usa para essa automação? Parece ótima."
+                }
+            ]
+        }
+    ],
+    "trendingNews": [
+        {
+            "id": 1,
+            "title": "IA Generativa redefiniu o mercado de SaaS em 2025",
+            "source": "TechCrunch",
+            "image": "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=200",
+            "views": "12.5k",
+            "category": "Tecnologia"
+        },
+        {
+            "id": 2,
+            "title": "5 Estratégias de Liderança para Equipes Remotas",
+            "source": "Harvard Business Review",
+            "image": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=200",
+            "views": "8.2k",
+            "category": "Gestão"
+        },
+        {
+            "id": 3,
+            "title": "O fim dos cookies de terceiros: O que muda no Marketing?",
+            "source": "AdWeek",
+            "image": "https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?auto=format&fit=crop&q=80&w=200",
+            "views": "15k",
+            "category": "Marketing"
+        }
+    ]
+}

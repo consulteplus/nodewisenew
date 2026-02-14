@@ -1,0 +1,153 @@
+{
+    "stats": {
+        "acceptanceRate": 32,
+        "responseRate": 14,
+        "activeConversations": 45
+    },
+    "sequences": [
+        {
+            "id": "seq_1",
+            "name": "Prospecção CTO - Q1",
+            "status": "active",
+            "sent": 120,
+            "openRate": 65,
+            "replyRate": 12,
+            "steps": 4
+        },
+        {
+            "id": "seq_2",
+            "name": "Convite Webinar - Março",
+            "status": "paused",
+            "sent": 450,
+            "openRate": 48,
+            "replyRate": 5,
+            "steps": 2
+        },
+        {
+            "id": "seq_3",
+            "name": "Follow-up Leads Inbound",
+            "status": "completed",
+            "sent": 50,
+            "openRate": 82,
+            "replyRate": 28,
+            "steps": 3
+        }
+    ],
+    "sequencesList": [
+        {
+            "id": 1,
+            "name": "Cold Outreach - CEO",
+            "status": "active",
+            "steps": 4,
+            "activeLeads": 120,
+            "openRate": 45,
+            "replyRate": 12,
+            "lastActivity": "2h atrás"
+        },
+        {
+            "id": 2,
+            "name": "Follow-up - Sem Resposta",
+            "status": "paused",
+            "steps": 2,
+            "activeLeads": 45,
+            "openRate": 38,
+            "replyRate": 5,
+            "lastActivity": "1d atrás"
+        },
+        {
+            "id": 3,
+            "name": "Convite Webinar",
+            "status": "completed",
+            "steps": 3,
+            "activeLeads": 0,
+            "openRate": 52,
+            "replyRate": 18,
+            "lastActivity": "1 sem atrás"
+        }
+    ],
+    "leadsList": [
+        {
+            "id": 1,
+            "name": "Roberto Almeida",
+            "title": "CTO",
+            "company": "Nubank",
+            "status": "Respondido",
+            "email": "roberto.almeida@nubank.com.br",
+            "location": "São Paulo, SP",
+            "lastContact": "Ontem",
+            "score": 88
+        },
+        {
+            "id": 2,
+            "name": "Fernanda Costa",
+            "title": "Head de Inovação",
+            "company": "Itaú Unibanco",
+            "status": "Contatado",
+            "email": "fernanda.costa@itau-unibanco.com.br",
+            "location": "São Paulo, SP",
+            "lastContact": "2 dias atrás",
+            "score": 42
+        },
+        {
+            "id": 3,
+            "name": "Carlos Eduardo",
+            "title": "Diretor de TI",
+            "company": "XP Inc.",
+            "status": "Novo",
+            "email": "carlos.eduardo@xpinc.com",
+            "location": "Rio de Janeiro, RJ",
+            "lastContact": "-",
+            "score": 5
+        },
+        {
+            "id": 4,
+            "name": "Juliana Mendes",
+            "title": "Gerente de Produto",
+            "company": "Mercado Livre",
+            "status": "Interessado",
+            "email": "juliana.mendes@mercadolivre.com",
+            "location": "Osasco, SP",
+            "lastContact": "1 hora atrás",
+            "score": 28
+        },
+        {
+            "id": 5,
+            "name": "Ricardo Oliveira",
+            "title": "Founder",
+            "company": "Startup Brasil",
+            "status": "Contatado",
+            "email": "ricardo@startupbrasil.com.br",
+            "location": "Florianópolis, SC",
+            "lastContact": "3 dias atrás",
+            "score": 15
+        }
+    ],
+    "crmSync": {
+        "status": "connected",
+        "platform": "HubSpot",
+        "lastSync": "10 min atrás",
+        "recordsSynced": 1250,
+        "mapping": [
+            {
+                "field": "Nome",
+                "crmField": "firstname",
+                "status": "synced"
+            },
+            {
+                "field": "Email",
+                "crmField": "email",
+                "status": "synced"
+            },
+            {
+                "field": "Empresa",
+                "crmField": "company",
+                "status": "synced"
+            },
+            {
+                "field": "Cargo",
+                "crmField": "jobtitle",
+                "status": "synced"
+            }
+        ]
+    }
+}

@@ -1,0 +1,31 @@
+{
+    "insights": [
+        {
+            "id": 1,
+            "type": "opportunity",
+            "title": "High Engagement on 'Automation' topics",
+            "description": "Your recent posts about automation are performing 40% better than industry news. Consider doubling down on practical automation guides.",
+            "action": "Draft new post"
+        },
+        {
+            "id": 2,
+            "type": "warning",
+            "title": "Response Rate Dip",
+            "description": "Outbound response rates dropped by 5% this week. The subject line 'Quick question' seems to be underperforming.",
+            "action": "A/B Test Subjects"
+        },
+        {
+            "id": 3,
+            "type": "success",
+            "title": "Inbound Conversion Spike",
+            "description": "3 Leads from the 'TechStream' account interacted with your last post before accepting your connection request.",
+            "action": "View Profile"
+        }
+    ],
+    "funnel": {
+        "awareness": 15000,
+        "interest": 3200,
+        "consideration": 850,
+        "intent": 120
+    }
+}

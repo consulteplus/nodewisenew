@@ -9,6 +9,11 @@ import SettingsView from './components/SettingsView.vue'
 import InboundEngagement from './components/inbound/InboundEngagement.vue'
 import { Bell, Search, MessageSquare, Hammer } from 'lucide-vue-next'
 import { store, currentAccount } from '@/store'
+import { onMounted } from 'vue'
+
+onMounted(() => {
+  store.init()
+})
 
 const modules = [
   { id: 'strategy', label: 'Strategy' },

@@ -1,0 +1,54 @@
+{
+    "funnel": {
+        "inboundTouch": 1200,
+        "outboundTouch": 450,
+        "overlapped": 85,
+        "meetingsBooked": 12
+    },
+    "timeline": [
+        {
+            "id": 1,
+            "day": "Segunda-feira",
+            "type": "inbound",
+            "action": "Post: 'O Futuro dos Agentes de IA'",
+            "impact": "1.2k Views"
+        },
+        {
+            "id": 2,
+            "day": "Terça-feira",
+            "type": "outbound",
+            "action": "Pedido de Conexão para 20 CTOs que curtiram",
+            "impact": "15 Enviados"
+        },
+        {
+            "id": 3,
+            "day": "Quarta-feira",
+            "type": "wait",
+            "action": "Aguardar aceitação",
+            "impact": "-"
+        },
+        {
+            "id": 4,
+            "day": "Quinta-feira",
+            "type": "outbound",
+            "action": "Enviar 'Obrigado por conectar' + Case",
+            "impact": "8 Respostas"
+        }
+    ],
+    "history": [
+        {
+            "id": "h1",
+            "name": "Sprint de Crescimento Q4",
+            "roi": "450%",
+            "leads": 45,
+            "status": "completed"
+        },
+        {
+            "id": "h2",
+            "name": "Webinar de Novembro",
+            "roi": "120%",
+            "leads": 12,
+            "status": "completed"
+        }
+    ]
+}
