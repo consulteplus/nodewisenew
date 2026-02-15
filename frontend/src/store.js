@@ -18,15 +18,17 @@ export const store = reactive({
     activeModule: 'strategy',
     activeSubTab: 'overview',
     selectedAccountId: null,
-    user: {
-        name: 'Alex Morgan',
-        role: 'Growth Lead',
-        avatar: 'https://i.pravatar.cc/150?u=0'
-    },
+    user: null, // Start with no user
 
     // Data State
     accounts: [],
-    inbound: { posts: { scheduled: [], published: [] }, analytics: {} },
+    inbound: {
+        posts: { scheduled: [], published: [] },
+        analytics: {},
+        metrics: { reach: { value: 0 }, visits: { value: 0 } },
+        ssi: { current: 0 },
+        trendingNews: []
+    },
     outbound: { sequencesList: [], leads: [] },
     strategy: {
         timeline: [],
@@ -68,40 +70,33 @@ export const store = reactive({
 
     async init() {
         try {
-            // Fetch Dashboard Data
+            // Fetch Dashboard Data (Mock or Real)
+            // Ideally should depend on selectedAccountId
             const dashboardRes = await axios.get('/api/strategy/dashboard');
             const data = dashboardRes.data;
 
-            this.accounts = data.accounts || [];
-            this.inbound = data.inbound || this.inbound;
-            this.outbound = data.outbound || this.outbound;
-            this.strategy = data.strategy || this.strategy;
+            this.inbound = data.inbound || { posts: { scheduled: [], published: [] }, analytics: {} };
+            this.outbound = data.outbound || { sequencesList: [], leads: [] };
+            this.strategy = data.strategy || { timeline: [], funnel: {}, history: [] };
 
+            // Only use mock accounts if we DON'T have a real user session or if real fetch failed
+            if (!this.user && (!this.accounts || this.accounts.length === 0)) {
+                this.accounts = data.accounts || [];
+            }
+
+            // Sync selectedAccountId
             if (this.accounts.length > 0 && !this.selectedAccountId) {
                 this.selectedAccountId = this.accounts[0].id;
             }
 
+            // If we have a user and account, but the fetched data (mock) is keyed to IDs 1, 2, etc.
+            // We need to decide: Do we show empty state or Map mock data to current account?
+            // For now, let's Map mock data to the current account so the user sees something (Demo Experience)
+            // UNLESS we want a clean state. Given "pages not loading", let's ensure we at least have structure.
+
             // Safe merge for strategy to avoid undefined funnel
             if (data.strategy) {
                 this.strategy = { ...this.strategy, ...data.strategy };
-            }
-
-            // Fetch Persistence Data
-            try {
-                const [pipelineRes, settingsRes] = await Promise.all([
-                    axios.get('/api/persistence/pipeline'),
-                    axios.get('/api/persistence/settings')
-                ]);
-
-                if (pipelineRes.data && Object.keys(pipelineRes.data).length > 0) {
-                    this.pipeline = { ...this.pipeline, ...pipelineRes.data };
-                }
-
-                if (settingsRes.data && Object.keys(settingsRes.data).length > 0) {
-                    this.settings = settingsRes.data;
-                }
-            } catch (err) {
-                console.warn('Persistence fetch failed, using defaults', err);
             }
 
             this.ensureDefaultSettings();
@@ -171,6 +166,94 @@ export const store = reactive({
     },
 
     // Actions
+    async setSession(session) {
+        if (session) {
+            // Set Headers for backend calls
+            axios.defaults.headers.common['Authorization'] = `Bearer ${session.access_token}`;
+
+            // Basic user info from Auth
+            const userData = session.user || {};
+            const meta = userData.user_metadata || {};
+            this.user = {
+                id: userData.id,
+                email: userData.email,
+                name: meta.name || (userData.email ? userData.email.split('@')[0] : 'User'),
+                avatar: meta.avatar_url,
+                role: 'Member' // Default, updated from API
+            }
+
+            // Load extended profile and accounts
+            await this.fetchUserAccounts()
+            await this.fetchPersistenceData() // Fetch persistence data after user is set
+        } else {
+            // Clear headers
+            delete axios.defaults.headers.common['Authorization'];
+            this.user = null
+            this.accounts = []
+        }
+    },
+
+    async fetchUserAccounts() {
+        if (!this.user) return;
+
+        try {
+            // Get Accounts linked to user
+            // We can add a specialized endpoint or query supabase directly if we expose tables
+            // For now, let's try to get from a new endpoint we should create, or just mock if endpoint missing
+            // Ideally: GET /api/auth/me should return user + accounts
+
+            // Temporary: Use Supabase client directly in store (frontend-side) to fetch accounts
+            const { supabase } = await import('./services/supabase')
+
+            const { data: accountUsers, error } = await supabase
+                .from('account_users')
+                .select('role, account:accounts(id, name, company_size, industry)')
+                .eq('user_id', this.user.id)
+
+            if (!error && accountUsers) {
+                this.accounts = accountUsers.map(au => ({
+                    id: au.account.id,
+                    name: au.account.name,
+                    role: au.role,
+                    industry: au.account.industry,
+                    size: au.account.company_size,
+                    avatar: null // accounts table doesn't have avatar yet
+                }))
+
+                if (this.accounts.length > 0 && !this.selectedAccountId) {
+                    this.selectedAccountId = this.accounts[0].id
+                }
+
+                // Update user role based on selected account
+                const currentRel = accountUsers.find(au => au.account.id === this.selectedAccountId)
+                if (currentRel) this.user.role = currentRel.role
+            }
+
+        } catch (e) {
+            console.error('Failed to fetch user accounts', e)
+        }
+    },
+
+    async fetchPersistenceData() {
+        if (!this.user) return; // Only fetch if user is logged in
+        try {
+            const [strategyRes, prefsRes] = await Promise.all([
+                axios.get('/api/persistence/strategy-state'),
+                axios.get('/api/persistence/user-preferences')
+            ]);
+
+            if (strategyRes.data && Object.keys(strategyRes.data).length > 0) {
+                this.pipeline = { ...this.pipeline, ...strategyRes.data };
+            }
+
+            if (prefsRes.data && Object.keys(prefsRes.data).length > 0) {
+                this.settings = { ...this.settings, ...prefsRes.data };
+            }
+        } catch (err) {
+            console.warn('Persistence fetch failed, using defaults', err);
+        }
+    },
+
     setModule(module) {
         this.activeModule = module
         // Default to first item in menuConfig for that module, or 'overview'
@@ -183,10 +266,11 @@ export const store = reactive({
     },
 
     async saveState() {
+        if (!this.user) return; // Don't save if not logged in
         try {
             await Promise.all([
-                axios.post('/api/persistence/pipeline', this.pipeline),
-                axios.post('/api/persistence/settings', this.settings)
+                axios.post('/api/persistence/strategy-state', this.pipeline),
+                axios.post('/api/persistence/user-preferences', this.settings)
             ]);
         } catch (error) {
             console.error('Failed to save state:', error);
@@ -275,18 +359,22 @@ export const store = reactive({
 })
 
 export const currentAccount = computed(() => {
-    if (!store.accounts || store.accounts.length === 0) return {};
-    const baseAccount = store.accounts.find(a => a.id === store.selectedAccountId) || store.accounts[0]
+    let baseAccount = {};
+    if (store.accounts && store.accounts.length > 0) {
+        baseAccount = store.accounts.find(a => a.id === store.selectedAccountId) || store.accounts[0];
+    }
 
-    // Override with Unipile Data if connected
-    if (store.settings?.unipileConnected && store.settings?.linkedinData?.account) {
+    // Override with Unipile Data if available
+    // We check for linkedinData.account presence. unipileConnected flag is helpful but data is source of truth.
+    if (store.settings?.linkedinData?.account) {
         return {
             ...baseAccount,
+            id: baseAccount.id || 'linkedin-connected',
             name: store.settings.linkedinData.account.name,
             avatar: store.settings.linkedinData.account.avatar,
             headline: store.settings.linkedinData.account.headline,
             // Map plan info if available from Unipile (or keep mock)
-            plan: store.settings.linkedinData.plan?.type || baseAccount.plan
+            plan: store.settings.linkedinData.plan?.type || baseAccount.plan || 'Free'
         }
     }
 

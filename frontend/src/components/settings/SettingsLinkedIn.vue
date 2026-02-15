@@ -49,6 +49,11 @@ const syncProfile = async () => {
         // 4. Update Store (Preserving data)
         const existingData = store.settings.linkedinData || {}
         
+        // CRITICAL: Save Credentials to Store so other components (SegmentationStep) can use them
+        store.settings.unipileDsn = unipileDsn.value
+        store.settings.unipileToken = unipileToken.value
+        store.settings.unipileAccountId = accountId
+        
         store.settings.linkedinData = {
             ...existingData,
             account: {
@@ -60,6 +65,12 @@ const syncProfile = async () => {
             },
             lastSync: new Date().toISOString()
         }
+        
+        // Mark as connected
+        store.settings.unipileConnected = true
+        
+        // Persist to DB immediately
+        await store.saveState()
 
         successMessage.value = 'Perfil sincronizado com sucesso!'
         setTimeout(() => successMessage.value = '', 3000)

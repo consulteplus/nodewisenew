@@ -35,20 +35,11 @@ const connectLinkedIn = async () => {
     source.value.progress = 5
     source.value.status = 'Iniciando conexão...'
 
-    const dsn = store.settings?.unipileDsn
-    const token = store.settings?.unipileToken
-
-    if (!dsn || !token) {
-        source.value.error = 'Configuração da API Unipile ausente. Verifique o store.js.'
-        source.value.connecting = false
-        return
-    }
-
     try {
-        // Step 1: Get Accounts
+        // Step 1: Get Accounts from backend
         source.value.status = 'Buscando contas conectadas...'
         source.value.progress = 15
-        const accountsData = await UnipileService.getAccounts(dsn, token)
+        const accountsData = await UnipileService.getAccounts()
         const accountsList = accountsData.items || accountsData
         
         // Step 2: Find LinkedIn Account
@@ -59,90 +50,63 @@ const connectLinkedIn = async () => {
         source.value.status = `Conta encontrada: ${linkedinAccount.name}`
         source.value.progress = 30
 
-        // Step 3: Get Profile Details (2-Step for Full Data)
+        // Step 3: Get Profile Details
         source.value.status = 'Baixando dados do perfil...'
         source.value.progress = 45
         
-        // 3a. Get Basic Profile for Identifier
-        const basicProfile = await UnipileService.getProfile(dsn, token, linkedinAccount.id)
-        const identifier = basicProfile.id || basicProfile.provider_id || basicProfile.public_identifier
+        // 3a. Get Basic Profile from /users/me
+        const basicProfile = await UnipileService.getProfile(linkedinAccount.id)
         
-        // 3b. Fetch Sections Separately (Granular Fetching)
-        const sectionsToFetch = [
-            "experience", "education", "skills", "languages", 
-            "certifications", "volunteering_experience", "projects", 
-            "recommendations_received", "recommendations_given",
-            "courses", "honors", "publications", "patents", "organizations"
-        ]
-
-        let fullProfile = { ...basicProfile }
+        // 3b. Determine identifier
+        const providerId = linkedinAccount.connection_params?.im?.id;
+        const publicIdentifier = linkedinAccount.connection_params?.im?.publicIdentifier;
+        const identifier = basicProfile.id || publicIdentifier || providerId || 'me';
         
-        // Parallelize requests in chunks of 3 to speed up but respect rate limits
-        const chunkSize = 3
-        for (let i = 0; i < sectionsToFetch.length; i += chunkSize) {
-            const chunk = sectionsToFetch.slice(i, i + chunkSize)
-            
-            // Update progress
-            const progressStep = 45 + Math.floor((i / sectionsToFetch.length) * 15) // 45% to 60% range
-            source.value.progress = progressStep
-            source.value.status = `Sincronizando: ${chunk.join(', ')}...`
+        console.log('[DEBUG Frontend] Fetching details for identifier:', identifier);
 
-            if (identifier) {
-                try {
-                    // Fetch chunk of sections
-                    const chunkData = await UnipileService.getProfileByIdentifier(dsn, token, linkedinAccount.id, identifier, chunk)
-                    
-                    // Merge results into fullProfile
-                    fullProfile = { ...fullProfile, ...chunkData }
-                } catch (e) {
-                    console.warn(`Failed to fetch sections ${chunk.join(', ')}:`, e)
-                }
-            }
+        // 3c. Fetch Specific Sections
+        const sectionsToFetch = ["experience", "education", "skills", "languages", "certifications"];
+        source.value.status = `Baixando detalhes: ${sectionsToFetch.join(', ')}...`
+        
+        let fullProfile = { ...basicProfile };
+        try {
+            const sectionsData = await UnipileService.getProfileByIdentifier(linkedinAccount.id, identifier, sectionsToFetch);
+            fullProfile = { ...fullProfile, ...sectionsData };
+            console.log('[DEBUG Frontend] Sections fetched:', Object.keys(sectionsData));
+        } catch (e) {
+            console.warn('Failed to fetch profile sections:', e);
         }
 
         // Step 4: Get Posts (Last 10)
         source.value.status = 'Sincronizando postagens recentes...'
         source.value.progress = 60
-        // Determine Identifier for posts
-        const providerId = linkedinAccount.connection_params?.im?.id;
-        const linkedInId = providerId || linkedinAccount.connection_params?.im?.publicIdentifier || 'me';
+        
+        const linkedInId = providerId || publicIdentifier || 'me';
         
         let posts = []
         try {
-            const postsData = await UnipileService.getPosts(dsn, token, linkedinAccount.id, linkedInId, 10)
+            const postsData = await UnipileService.getPosts(linkedinAccount.id, linkedInId, 10)
             posts = postsData.items || postsData
         } catch (e) {
             console.warn('Failed to fetch posts:', e)
         }
 
-        // Step 5: Get Relations (Limit 20)
-        source.value.status = 'Mapeando rede de conexões...'
-        source.value.progress = 75
-        let relations = []
-        try {
-            const relationsData = await UnipileService.getRelations(dsn, token, linkedinAccount.id, { limit: 20 })
-            relations = relationsData.items || relationsData
-        } catch (e) {
-             console.warn('Failed to fetch relations:', e)
-        }
-
-        // Step 6: Get Chats (Inbox)
+        // Step 5: Get Chats (Inbox)
         source.value.status = 'Baixando mensagens do inbox...'
         source.value.progress = 90
         let chats = []
         try {
-            const chatsData = await UnipileService.getChats(dsn, token, linkedinAccount.id, { limit: 20 })
+            const chatsData = await UnipileService.getChats(linkedinAccount.id, { limit: 20 })
             chats = chatsData.items || chatsData
             console.log('Chats fetched:', chats.length)
         } catch (e) {
             console.warn('Failed to fetch chats:', e)
         }
 
-        // Step 7: Save to Store
+        // Step 6: Save to Store
         source.value.status = 'Finalizando configuração...'
         source.value.progress = 100
         
-        // Preserve existing plan/limits or use defaults if they don't exist
         const existingData = store.settings.linkedinData || {}
         const defaultPlan = { type: 'Basic', inmails: 0, renewalDate: new Date().toLocaleDateString() }
         const defaultLimits = { invites: { current: 0, max: 100 }, messages: { current: 0, max: 50 }, resetIn: 7 }
@@ -150,24 +114,22 @@ const connectLinkedIn = async () => {
         store.settings.linkedinData = {
             ...existingData,
             account: {
-                name: fullProfile.name || (fullProfile.first_name && fullProfile.last_name ? `${fullProfile.first_name} ${fullProfile.last_name}` : basicProfile.name) || linkedinAccount.name || 'Usuário',
-                headline: fullProfile.headline || basicProfile.headline || linkedinAccount.username || 'Linked Account',
-                avatar: fullProfile.profile_picture_url || fullProfile.avatar || basicProfile.profile_picture_url || 'https://cdn-icons-png.flaticon.com/512/174/174857.png',
+                name: fullProfile.name || (fullProfile.first_name && fullProfile.last_name ? `${fullProfile.first_name} ${fullProfile.last_name}` : linkedinAccount.name) || 'Usuário',
+                headline: fullProfile.headline || linkedinAccount.username || 'Linked Account',
+                avatar: fullProfile.profile_picture_url || fullProfile.avatar || 'https://cdn-icons-png.flaticon.com/512/174/174857.png',
                 connections: fullProfile.connections_count || basicProfile.connections_count || 'N/A',
                 id: linkedinAccount.id,
                 providerId: providerId,
-                 // Deep Data
-                experience: fullProfile.work_experience || [],
+                // Unipile returns 'work_experience' or 'experience', handle both
+                experience: fullProfile.work_experience || fullProfile.experience || [],
                 education: fullProfile.education || [],
                 skills: fullProfile.skills || [],
                 languages: fullProfile.languages || [],
                 certifications: fullProfile.certifications || []
             },
             posts: posts,
-            relations: relations,
-            chats: chats, // Store the fetched chats
+            chats: chats,
             lastSync: new Date().toISOString(),
-            // Ensure plan/limits exist
             plan: existingData.plan || defaultPlan,
             limits: existingData.limits || defaultLimits
         }
@@ -175,14 +137,13 @@ const connectLinkedIn = async () => {
         store.settings.unipileConnected = true
         store.saveState() 
         
-        // Slight delay to show 100%
         setTimeout(() => {
             source.value.connecting = false
         }, 800)
 
     } catch (e) {
         console.error('LinkedIn Connection Error:', e)
-        source.value.error = e.message
+        source.value.error = e.message || 'Erro ao conectar com LinkedIn. Verifique se o backend está rodando.'
         source.value.connecting = false
         source.value.status = 'Erro na conexão'
     }

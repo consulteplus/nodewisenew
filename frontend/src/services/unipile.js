@@ -5,42 +5,78 @@ const api = axios.create({
 });
 
 export const UnipileService = {
-    async getAccounts() {
-        const response = await api.get('/accounts');
+    // Helper to get headers
+    getHeaders(dsn, token) {
+        return {
+            'x-unipile-dsn': dsn,
+            'x-unipile-token': token
+        };
+    },
+
+    async getAccounts(dsn, token) {
+        const response = await api.get('/accounts', {
+            headers: this.getHeaders(dsn, token)
+        });
         return response.data;
     },
 
-    async getProfile(accountId) {
-        const response = await api.get('/profile', { params: { accountId } });
+    async getProfile(dsn, token, accountId) {
+        const response = await api.get('/profile', {
+            params: { accountId },
+            headers: this.getHeaders(dsn, token)
+        });
         return response.data;
     },
 
-    async getProfileByIdentifier(accountId, identifier, sections = []) {
-        const params = new URLSearchParams({ accountId });
-        sections.forEach(s => params.append('sections', s)); // Check backend param name: it was linkedin_sections in original, but my service uses 'sections' arg. 
-        // Backend service: params.append('linkedin_sections', s)
-        // Backend controller: uses unipileService.getProfileByIdentifier(..., sections)
-        // So I just need to pass it to my backend controller.
-        // My backend controller does NOT seem to implement getProfileByIdentifier yet (I commented "Add other methods as needed").
-        // I need to implement them in backend controller/service if I use them.
+    async getProfileByIdentifier(dsn, token, accountId, identifier, sections = []) {
+        const params = new URLSearchParams();
+        params.append('accountId', accountId);
+        sections.forEach(s => params.append('sections', s));
 
-        // Wait, I implemented getProfileByIdentifier in backend SERVICE, but NOT in CONTROLLER.
-        // I should stick to what I implemented in backend controller:
-        // getAccounts, getProfile, getPosts, getChats.
-        // I need to update backend controller to support getProfileByIdentifier if used.
-        // For now, I'll comment out unimplemented ones or implement them.
-
-        // Let's implement basic ones first.
-        return {};
-    },
-
-    async getPosts(accountId, identifier = 'me', limit = 10) {
-        const response = await api.get('/posts', { params: { accountId, identifier, limit } });
+        const response = await api.get(`/profile/${identifier}`, {
+            params,
+            headers: this.getHeaders(dsn, token)
+        });
         return response.data;
     },
 
-    async getChats(accountId, options = {}) {
-        const response = await api.get('/chats', { params: { accountId, ...options } });
+    async getPosts(dsn, token, accountId, identifier = 'me', limit = 10) {
+        const response = await api.get('/posts', {
+            params: { accountId, identifier, limit },
+            headers: this.getHeaders(dsn, token)
+        });
+        return response.data;
+    },
+
+    async performSearch(dsn, token, accountId, criteria) {
+        const response = await api.post('/search', criteria, {
+            params: { accountId },
+            headers: this.getHeaders(dsn, token)
+        });
+        return response.data;
+    },
+
+    async getChats(dsn, token, accountId, options = {}) {
+        const response = await api.get('/chats', {
+            params: { accountId, ...options },
+            headers: this.getHeaders(dsn, token)
+        });
+        return response.data;
+    },
+
+    async getChatMessages(dsn, token, chatId, options = {}) {
+        const response = await api.get(`/chats/${chatId}/messages`, {
+            params: { ...options },
+            headers: this.getHeaders(dsn, token)
+        });
+        return response.data;
+    },
+
+    async getRelations(dsn, token, accountId, options = {}) {
+        const response = await api.get('/relations', {
+            params: { accountId, ...options },
+            headers: this.getHeaders(dsn, token)
+        });
         return response.data;
     }
 };

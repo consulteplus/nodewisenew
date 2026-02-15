@@ -2,10 +2,14 @@ const express = require('express');
 const router = express.Router();
 const persistenceController = require('../controllers/persistenceController');
 
-router.get('/pipeline', persistenceController.getPipeline);
-router.post('/pipeline', persistenceController.savePipeline);
+const authenticateUser = require('../middleware/authMiddleware');
 
-router.get('/settings', persistenceController.getSettings);
-router.post('/settings', persistenceController.saveSettings);
+// Strategy Wizard State
+router.get('/strategy-state', authenticateUser, persistenceController.getStrategyState);
+router.post('/strategy-state', authenticateUser, persistenceController.saveStrategyState);
+
+// User Preferences
+router.get('/user-preferences', authenticateUser, persistenceController.getUserPreferences);
+router.post('/user-preferences', authenticateUser, persistenceController.saveUserPreferences);
 
 module.exports = router;

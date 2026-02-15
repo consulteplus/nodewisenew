@@ -58,7 +58,7 @@ const currentStepComponent = computed(() => {
     <!-- Step Content -->
     <div class="bg-white border boundary-gray-100 rounded-xl shadow-sm p-8 min-h-[500px] flex flex-col relative overflow-hidden">
       <Transition name="slide-fade" mode="out-in">
-        <component :is="currentStepComponent" />
+        <component :is="currentStepComponent" :formData="store.pipeline.formData" />
       </Transition>
     </div>
   </div>

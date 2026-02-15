@@ -6,6 +6,9 @@ router.get('/accounts', unipileController.getAccounts);
 router.get('/profile', unipileController.getProfile);
 router.get('/posts', unipileController.getPosts);
 router.get('/chats', unipileController.getChats);
-// Add more routes as we fully migrate all frontend calls
+router.get('/profile/:identifier', unipileController.getProfileByIdentifier);
+router.post('/search', unipileController.performSearch);
+router.get('/relations', unipileController.getRelations);
+router.get('/chats/:chatId/messages', unipileController.getChatMessages);
 
 module.exports = router;

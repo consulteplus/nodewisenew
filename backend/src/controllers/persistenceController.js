@@ -1,23 +1,31 @@
 const persistenceService = require('../services/persistenceService');
 
-// Helper to get user ID. In a real app, this comes from req.user (middleware).
-// For now, we might accept it in body or header, or hardcode a 'default-user' for single-user MVP.
 const getUserId = (req) => {
-    return req.headers['x-user-id'] || '00000000-0000-0000-0000-000000000000';
+    // req.user is populated by authMiddleware
+    if (!req.user || !req.user.id) {
+        throw new Error('User not authenticated');
+    }
+    return req.user.id;
 };
 
-exports.getPipeline = async (req, res) => {
+exports.getStrategyState = async (req, res) => {
     try {
         const userId = getUserId(req);
+        // The service method name is still getPipeline for now, we should update it too or just call it.
+        // Let's assume we update service methods in next step or use existing ones if they weren't renamed.
+        // I checked service file content previously, I only changed table strings, not method names.
+        // I should stick to service method names or rename them too.
+        // To keep it clean, let's just map here for now or update service as well.
+        // Service methods are: getPipeline, savePipeline, getSettings, saveSettings.
         const data = await persistenceService.getPipeline(userId);
-        res.json(data || {}); // Return empty object if not found
+        res.json(data || {});
     } catch (error) {
         console.error('Persistence Error:', error);
         res.status(500).json({ error: error.message });
     }
 };
 
-exports.savePipeline = async (req, res) => {
+exports.saveStrategyState = async (req, res) => {
     try {
         const userId = getUserId(req);
         const content = req.body;
@@ -29,7 +37,7 @@ exports.savePipeline = async (req, res) => {
     }
 };
 
-exports.getSettings = async (req, res) => {
+exports.getUserPreferences = async (req, res) => {
     try {
         const userId = getUserId(req);
         const data = await persistenceService.getSettings(userId);
@@ -40,14 +48,23 @@ exports.getSettings = async (req, res) => {
     }
 };
 
-exports.saveSettings = async (req, res) => {
+exports.saveUserPreferences = async (req, res) => {
     try {
         const userId = getUserId(req);
         const content = req.body;
+        console.log('[Persistence] Saving user preferences for user:', userId);
+
         await persistenceService.saveSettings(userId, content);
+        console.log('[Persistence] Saved successfully!');
+
         res.json({ success: true });
     } catch (error) {
-        console.error('Persistence Error:', error);
-        res.status(500).json({ error: error.message });
+        console.error('Persistence FULL Error:', error);
+        // Return full error details to help debug (in dev environment)
+        res.status(500).json({
+            error: error.message,
+            code: error.code || 'UNKNOWN_ERROR',
+            details: error.details || error.hint || 'Check backend logs'
+        });
     }
 };

@@ -34,12 +34,16 @@ onUnmounted(() => document.removeEventListener('click', closeDropdown))
       class="w-full flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 transition-colors group border border-gray-200"
     >
       <div class="flex items-center gap-3">
-        <div class="relative">
+        <div class="relative flex-shrink-0">
           <img 
+            v-if="currentAccount.avatar"
             :src="currentAccount.avatar" 
             alt="Account" 
             class="w-10 h-10 rounded-lg object-cover ring-2 ring-gray-50" 
           />
+          <div v-else class="w-10 h-10 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm ring-2 ring-gray-50">
+            {{ currentAccount.name ? currentAccount.name.substring(0, 2).toUpperCase() : 'NW' }}
+          </div>
           <div class="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
         </div>
         <div class="text-left">
@@ -76,7 +80,10 @@ onUnmounted(() => document.removeEventListener('click', closeDropdown))
           :class="{'bg-gray-50 font-medium': acc.id === currentAccount.id}"
         >
           <div class="flex items-center gap-2">
-            <img :src="acc.avatar" class="w-5 h-5 rounded-full" />
+            <img v-if="acc.avatar" :src="acc.avatar" class="w-5 h-5 rounded-full object-cover" />
+            <div v-else class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px] font-bold">
+                {{ acc.name ? acc.name.substring(0, 1).toUpperCase() : 'N' }}
+            </div>
             {{ acc.name }}
           </div>
           <Check v-if="acc.id === currentAccount.id" class="w-3 h-3 text-black" />

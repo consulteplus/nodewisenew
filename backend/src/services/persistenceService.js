@@ -1,10 +1,10 @@
 const supabase = require('./supabaseClient');
 
 class PersistenceService {
-    // Pipeline Methods
+    // Pipeline/Wizard Methods
     async getPipeline(userId) {
         const { data, error } = await supabase
-            .from('pipeline')
+            .from('strategy_wizard_state')
             .select('*')
             .eq('user_id', userId)
             .single();
@@ -17,7 +17,7 @@ class PersistenceService {
 
     async savePipeline(userId, content) {
         const { data, error } = await supabase
-            .from('pipeline')
+            .from('strategy_wizard_state')
             .upsert({ user_id: userId, content, updated_at: new Date() }, { onConflict: 'user_id' })
             .select();
 
@@ -25,10 +25,10 @@ class PersistenceService {
         return data;
     }
 
-    // Settings Methods
+    // Settings/Preferences Methods
     async getSettings(userId) {
         const { data, error } = await supabase
-            .from('settings')
+            .from('user_preferences')
             .select('*')
             .eq('user_id', userId)
             .single();
@@ -41,7 +41,7 @@ class PersistenceService {
 
     async saveSettings(userId, content) {
         const { data, error } = await supabase
-            .from('settings')
+            .from('user_preferences')
             .upsert({ user_id: userId, content, updated_at: new Date() }, { onConflict: 'user_id' })
             .select();
 
